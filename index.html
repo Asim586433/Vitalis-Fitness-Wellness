@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vitalis — Fitness & Wellness</title>
+  <!-- Google Fonts + simple reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0A0A0A; /* dark mode base for preview, but we'll switch per theme */
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Light / Dark mode variables */
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F9FAFB;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+      --primary-500: #7C3AED;
+      --primary-400: #8B5CF6;
+      --primary-100: #EDE9FE;
+      --secondary-500: #10B981;
+      --secondary-100: #D1FAE5;
+      --error: #EF4444;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    body.dark {
+      --bg-primary: #0A0A0A;
+      --bg-secondary: #141414;
+      --text-primary: #FFFFFF;
+      --text-secondary: #9CA3AF;
+      --border: #262626;
+      --primary-500: #8B5CF6;
+      --primary-400: #A78BFA;
+      --primary-100: #2D1B4E;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Global styles */
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    /* Containers */
+    .app-container {
+      max-width: 390px;
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    /* scrollable content */
+    .screen {
+      padding: 20px 16px 80px 16px;
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateX(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Typography */
+    h1 { font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; color: var(--text-primary); }
+    h2 { font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.3px; color: var(--text-primary); }
+    h3 { font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--text-primary); }
+    .body-text { font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--text-secondary); }
+    .caption { font-size: 11px; font-weight: 500; line-height: 1.3; letter-spacing: 0.3px; }
+    .button-text { font-size: 14px; font-weight: 600; }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--primary-500);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .btn-primary:hover { background: var(--primary-400); transform: scale(0.98); }
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--primary-500);
+      color: var(--primary-500);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-secondary:hover { background: var(--primary-100); }
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-ghost:hover { background: var(--bg-secondary); border-radius: 40px; }
+
+    /* Cards */
+    .activity-card, .workout-card, .challenge-card {
+      background: var(--bg-secondary);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border);
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 8px;
+    }
+    .stat-item {
+      flex: 1;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary-500);
+    }
+    .progress-bar {
+      background: var(--border);
+      height: 6px;
+      border-radius: 4px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 60%;
+      height: 6px;
+      background: var(--primary-500);
+      border-radius: 4px;
+    }
+
+    /* horizontal scroll */
+    .scroll-x {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 8px;
+    }
+    .mini-card {
+      min-width: 180px;
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .mini-img {
+      height: 110px;
+      background-size: cover;
+      background-position: center;
+    }
+    .mini-info { padding: 12px; }
+
+    /* header */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      background: var(--primary-100);
+      border-radius: 50%;
+      background-image: url('https://randomuser.me/api/portraits/women/68.jpg');
+      background-size: cover;
+      border: 2px solid var(--primary-500);
+    }
+    .dark .avatar { border-color: var(--primary-400); }
+
+    /* nav bottom */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      max-width: 390px;
+      width: 100%;
+      background: var(--bg-primary);
+      backdrop-filter: blur(20px);
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 16px 20px;
+      z-index: 10;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: 0.1s;
+    }
+    .nav-item.active {
+      color: var(--primary-500);
+    }
+    .nav-icon {
+      font-size: 24px;
+    }
+
+    /* forms */
+    .input-group {
+      margin-bottom: 16px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px var(--primary-100);
+    }
+    .error-msg {
+      color: var(--error);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* toasts */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 13px;
+      z-index: 200;
+      pointer-events: none;
+      animation: fadeUp 2s forwards;
+    }
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+      10% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      90% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    /* dark mode toggle */
+    .theme-switch {
+      background: var(--bg-secondary);
+      border-radius: 30px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <!-- screens -->
+  <div id="dashboardScreen" class="screen active">
+    <div class="header-row">
+      <div>
+        <h2>Hello, Alex!</h2>
+        <div class="body-text">Ready to move?</div>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <span style="font-size: 20px;">🔔</span>
+        <div class="avatar"></div>
+      </div>
+    </div>
+
+    <!-- Today's activity -->
+    <div class="activity-card">
+      <div style="display: flex; justify-content: space-between;">
+        <h3>Today's Activity</h3>
+        <span>⋮</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-value">8,234</div><div class="caption">steps</div></div>
+        <div class="stat-item"><div class="stat-value">45</div><div class="caption">active min</div></div>
+        <div class="stat-item"><div class="stat-value">78</div><div class="caption">bpm</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <div class="caption" style="margin-top: 8px;">▲ 12% vs yesterday</div>
+    </div>
+
+    <!-- Recommended -->
+    <div style="display: flex; justify-content: space-between; margin: 8px 0 12px;">
+      <h3>Recommended for you</h3>
+      <span class="body-text" style="color: var(--primary-500); cursor: pointer;">See all →</span>
+    </div>
+    <div class="scroll-x">
+      <div class="mini-card"><div class="mini-img" style="background-image: url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=300&h=200&fit=crop');"></div><div class="mini-info"><strong>Morning Flow</strong><div class="caption">10 min · Beginner</div></div></div>
+      <div class="mini-card"><div class="mini-img" style="background-image: url('https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=300&h=200&fit=crop');"></div><div class="mini-info"><strong>Evening HIIT</strong><div class="caption">15 min · All levels</div></div></div>
+      <div class="mini-card"><div class="mini-img" style="background-image: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=200&fit=crop');"></div><div class="mini-info"><strong>Core Crusher</strong><div class="caption">12 min · Intermediate</div></div></div>
+    </div>
+
+    <!-- challenge -->
+    <div class="challenge-card">
+      <div style="display: flex; gap: 8px; align-items: center;"><span style="font-size: 24px;">🔥</span><h3>7-day streak</h3></div>
+      <div class="body-text">4/7 days • 2 more to beat record</div>
+      <div class="progress-bar"><div style="width: 57%; background: var(--secondary-500); height: 6px; border-radius: 4px;"></div></div>
+    </div>
+  </div>
+
+  <!-- Explore screen -->
+  <div id="exploreScreen" class="screen">
+    <h2>Explore</h2>
+    <input type="text" placeholder="Search workouts..." style="margin: 16px 0;">
+    <div class="workout-card" data-workout="Morning Flow" data-duration="10">
+      <h3>🧘 Morning Energy Flow</h3>
+      <div class="body-text">15 min · Yoga · 4.8 ★</div>
+      <button class="btn-secondary start-workout-btn" style="margin-top: 12px;">Start</button>
+    </div>
+    <div class="workout-card" data-workout="Evening HIIT" data-duration="15">
+      <h3>⚡ Evening HIIT</h3>
+      <div class="body-text">15 min · Cardio · 4.9 ★</div>
+      <button class="btn-secondary start-workout-btn" style="margin-top: 12px;">Start</button>
+    </div>
+    <div class="workout-card" data-workout="Core Crusher" data-duration="12">
+      <h3>💪 Core Crusher</h3>
+      <div class="body-text">12 min · Core · 4.7 ★</div>
+      <button class="btn-secondary start-workout-btn" style="margin-top: 12px;">Start</button>
+    </div>
+  </div>
+
+  <!-- Activity (Progress) screen -->
+  <div id="activityScreen" class="screen">
+    <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+      <span class="theme-switch" style="background: var(--primary-100);">Week</span>
+      <span class="theme-switch">Month</span>
+      <span class="theme-switch">Year</span>
+    </div>
+    <div class="activity-card">
+      <h3>Steps trend</h3>
+      <div style="height: 140px; display: flex; align-items: flex-end; gap: 12px; padding: 16px 0;">
+        <div style="flex:1; text-align:center;"><div style="height: 60px; background: var(--primary-500); width: 100%; border-radius: 6px;"></div><div class="caption">Mon</div></div>
+        <div style="flex:1; text-align:center;"><div style="height: 85px; background: var(--primary-400); width: 100%; border-radius: 6px;"></div><div class="caption">Tue</div></div>
+        <div style="flex:1; text-align:center;"><div style="height: 42px; background: var(--primary-500); width: 100%; border-radius: 6px;"></div><div class="caption">Wed</div></div>
+        <div style="flex:1; text-align:center;"><div style="height: 94px; background: var(--primary-400); width: 100%; border-radius: 6px;"></div><div class="caption">Thu</div></div>
+        <div style="flex:1; text-align:center;"><div style="height: 70px; background: var(--primary-500); width: 100%; border-radius: 6px;"></div><div class="caption">Fri</div></div>
+      </div>
+    </div>
+    <div class="activity-card">
+      <h3>Recent activity</h3>
+      <div class="body-text">✅ Yesterday: 20 min yoga</div>
+      <div class="body-text">✅ 2 days ago: 35 min run</div>
+      <div class="body-text">✅ 4 days ago: 15 min core</div>
+    </div>
+  </div>
+
+  <!-- Profile screen -->
+  <div id="profileScreen" class="screen">
+    <div style="text-align: center; margin-bottom: 20px;">
+      <div class="avatar" style="width: 80px; height: 80px; margin: 0 auto 12px;"></div>
+      <h2>Alex Carter</h2>
+      <div class="body-text">@alexcarter_fit</div>
+      <button class="btn-ghost" style="margin-top: 8px;">Edit Profile</button>
+    </div>
+    <div class="stats-row" style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px;">
+      <div class="stat-item"><div class="stat-value">124</div><div class="caption">workouts</div></div>
+      <div class="stat-item"><div class="stat-value">15</div><div class="caption">hours</div></div>
+      <div class="stat-item"><div class="stat-value" style="color: var(--primary-500);">8</div><div class="caption">day streak</div></div>
+    </div>
+    <h3>Achievements</h3>
+    <div style="display: flex; gap: 16px; margin: 12px 0; flex-wrap: wrap;">
+      <div style="background: var(--bg-secondary); border-radius: 40px; padding: 8px 12px;">🏆 7-day streak</div>
+      <div style="background: var(--bg-secondary); border-radius: 40px; padding: 8px 12px;">⭐ Early bird</div>
+      <div style="background: var(--bg-secondary); border-radius: 40px; padding: 8px 12px;">🔥 Streak 50</div>
+      <div style="background: var(--bg-secondary); border-radius: 40px; padding: 8px 12px;">💪 100 workouts</div>
+    </div>
+    <div style="margin-top: 24px;">
+      <div class="theme-switch" id="darkModeToggle" style="width: fit-content;">🌙 Dark Mode</div>
+    </div>
+    <button class="btn-ghost" style="color: var(--error); margin-top: 32px; border: 1px solid var(--error);">Delete Account</button>
+  </div>
+
+  <!-- Workout Modal (in-progress) -->
+  <div id="workoutModal" style="display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: var(--bg-primary); z-index: 1000; flex-direction: column; justify-content: center; align-items: center; padding: 32px;">
+    <div style="width: 100%; max-width: 330px; text-align: center;">
+      <div id="modalWorkoutTitle" style="font-size: 28px; font-weight: bold;">Morning Flow</div>
+      <div style="margin: 20px 0; font-size: 48px;">🧘</div>
+      <div id="timerDisplay" style="font-size: 52px; font-family: monospace;">00:00</div>
+      <div class="progress-bar" style="margin: 20px 0;"><div id="workoutProgressFill" style="width: 0%; height: 6px; background: var(--primary-500); border-radius: 4px;"></div></div>
+      <button id="pauseResumeBtn" class="btn-primary" style="margin-bottom: 12px;">Pause</button>
+      <button id="completeWorkoutBtn" class="btn-secondary">Complete Workout</button>
+      <button id="closeModalBtn" class="btn-ghost" style="margin-top: 20px;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="completeModal" style="display: none; position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.8); z-index: 1100; align-items: center; justify-content: center;">
+    <div style="background: var(--bg-primary); border-radius: 32px; padding: 32px; width: 280px; text-align: center;">
+      <div style="font-size: 64px;">🎉</div>
+      <h2>Great job!</h2>
+      <div class="body-text">You crushed it 🔥</div>
+      <button id="closeCompleteBtn" class="btn-primary" style="margin-top: 20px;">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" data-nav="dashboard">🏠<span class="caption">Home</span></div>
+    <div class="nav-item" data-nav="explore">🔍<span class="caption">Explore</span></div>
+    <div class="nav-item" data-nav="activity">📊<span class="caption">Activity</span></div>
+    <div class="nav-item" data-nav="profile">👤<span class="caption">Profile</span></div>
+  </div>
+</div>
+
+<script>
+  // ----- state -----
+  let activeScreen = 'dashboard';
+  let workoutInterval = null;
+  let remainingSeconds = 0;
+  let isPaused = false;
+  let currentWorkoutName = '';
+  let totalDuration = 0;
+
+  // DOM elements
+  const screens = {
+    dashboard: document.getElementById('dashboardScreen'),
+    explore: document.getElementById('exploreScreen'),
+    activity: document.getElementById('activityScreen'),
+    profile: document.getElementById('profileScreen')
+  };
+  const navItems = document.querySelectorAll('.nav-item');
+  const modal = document.getElementById('workoutModal');
+  const completeModal = document.getElementById('completeModal');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const workoutProgressFill = document.getElementById('workoutProgressFill');
+  const pauseResumeBtn = document.getElementById('pauseResumeBtn');
+  const modalTitle = document.getElementById('modalWorkoutTitle');
+
+  // navigation
+  function setActiveScreen(screenId) {
+    activeScreen = screenId;
+    Object.keys(screens).forEach(id => {
+      screens[id].classList.remove('active');
+    });
+    screens[screenId].classList.add('active');
+    navItems.forEach(item => {
+      const val = item.getAttribute('data-nav');
+      if (val === screenId) item.classList.add('active');
+      else item.classList.remove('active');
+    });
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const target = item.getAttribute('data-nav');
+      if (target === 'dashboard') setActiveScreen('dashboard');
+      if (target === 'explore') setActiveScreen('explore');
+      if (target === 'activity') setActiveScreen('activity');
+      if (target === 'profile') setActiveScreen('profile');
+    });
+  });
+
+  // toast helper
+  function showToast(msg) {
+    const existing = document.querySelector('.toast');
+    if(existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerText = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  }
+
+  // workout logic
+  function startWorkout(workoutName, durationMinutes) {
+    if(workoutInterval) clearInterval(workoutInterval);
+    currentWorkoutName = workoutName;
+    totalDuration = durationMinutes * 60;
+    remainingSeconds = totalDuration;
+    isPaused = false;
+    updateTimerUI();
+    modalTitle.innerText = workoutName;
+    modal.style.display = 'flex';
+    pauseResumeBtn.innerText = 'Pause';
+    startTimer();
+  }
+
+  function startTimer() {
+    if(workoutInterval) clearInterval(workoutInterval);
+    workoutInterval = setInterval(() => {
+      if(!isPaused && remainingSeconds > 0) {
+        remainingSeconds--;
+        updateTimerUI();
+        if(remainingSeconds <= 0) {
+          clearInterval(workoutInterval);
+          finishWorkout();
+        }
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    const percent = ((totalDuration - remainingSeconds) / totalDuration) * 100;
+    workoutProgressFill.style.width = `${Math.min(100, percent)}%`;
+  }
+
+  function finishWorkout() {
+    clearInterval(workoutInterval);
+    modal.style.display = 'none';
+    completeModal.style.display = 'flex';
+    // update dashboard stats? for demo we reflect in toast
+    showToast(`✅ ${currentWorkoutName} completed! +${Math.floor(totalDuration/60)} min added`);
+    // also update local dummy dashboard numbers increment step min (not persistent but gives feedback)
+    const statValues = document.querySelectorAll('.stat-value');
+    if(statValues[1]) {
+      let activeMins = parseInt(statValues[1].innerText);
+      if(!isNaN(activeMins)) statValues[1].innerText = activeMins + Math.floor(totalDuration/60);
+    }
+    // trigger streak info
+    const streakDiv = document.querySelector('.challenge-card .body-text');
+    if(streakDiv && streakDiv.innerText.includes('4/7')) streakDiv.innerText = '5/7 days • 1 more to beat record';
+  }
+
+  function pauseWorkout() {
+    isPaused = true;
+    pauseResumeBtn.innerText = 'Resume';
+  }
+
+  function resumeWorkout() {
+    isPaused = false;
+    pauseResumeBtn.innerText = 'Pause';
+  }
+
+  // Attach event listeners: start workout buttons
+  document.querySelectorAll('.start-workout-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const card = btn.closest('.workout-card');
+      const titleElem = card.querySelector('h3');
+      let workoutName = titleElem.innerText.split('·')[0].trim();
+      let durationText = card.querySelector('.body-text')?.innerText || '15 min';
+      let minutes = parseInt(durationText.match(/\d+/)) || 10;
+      startWorkout(workoutName, minutes);
+    });
+  });
+
+  document.getElementById('pauseResumeBtn').addEventListener('click', () => {
+    if(workoutInterval) {
+      if(isPaused) resumeWorkout();
+      else pauseWorkout();
+    }
+  });
+  document.getElementById('completeWorkoutBtn').addEventListener('click', () => {
+    if(workoutInterval) {
+      clearInterval(workoutInterval);
+      finishWorkout();
+    }
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', () => {
+    clearInterval(workoutInterval);
+    modal.style.display = 'none';
+    showToast('Workout canceled');
+  });
+  document.getElementById('closeCompleteBtn').addEventListener('click', () => {
+    completeModal.style.display = 'none';
+    setActiveScreen('dashboard');
+  });
+
+  // dark mode toggle (profile screen)
+  const darkToggle = document.getElementById('darkModeToggle');
+  if(darkToggle) {
+    darkToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      darkToggle.innerText = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+      showToast(isDark ? 'Dark mode active' : 'Light mode active');
+    });
+  }
+
+  // error simulation: explore search filter minimal
+  const searchInput = document.querySelector('#exploreScreen input');
+  if(searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value.toLowerCase();
+      const cards = document.querySelectorAll('#exploreScreen .workout-card');
+      cards.forEach(card => {
+        const title = card.querySelector('h3')?.innerText.toLowerCase();
+        if(title && title.includes(val)) card.style.display = 'block';
+        else card.style.display = 'none';
+      });
+    });
+  }
+
+  // initial toasts on load
+  setTimeout(() => showToast('🔥 Welcome back, Alex!'), 500);
+</script>
+</body>
+</html>
